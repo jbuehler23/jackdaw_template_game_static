@@ -17,8 +17,8 @@ bevy = "0.18"
 # any other Bevy project on every platform.
 #
 # `default-features = false` drops jackdaw's `dylib` feature, which
-# would otherwise pull in `jackdaw_sdk`'s proxy dylib — the Rust
-# `dylib` crate-type that hits Windows MSVC's 65,535 export cap.
+# would otherwise pull in `jackdaw_sdk`'s proxy dylib (the Rust
+# `dylib` crate-type that hits Windows MSVC's 65,535 export cap).
 # The static path doesn't need it.
 #
 # jackdaw 0.4 isn't on crates.io yet; pin to the main branch until

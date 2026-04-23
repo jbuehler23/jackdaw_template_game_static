@@ -11,7 +11,7 @@ cargo run
 ```
 
 The editor opens. Use **File → Open Project** to open this
-directory. Then author a scene — see the module-level docstring in
+directory. Then author a scene; see the module-level docstring in
 `src/main.rs` for the happy-path walkthrough.
 
 ## Shape
@@ -19,7 +19,7 @@ directory. Then author a scene — see the module-level docstring in
 This is a single-binary project: jackdaw's editor is linked in as
 a library and your game code lives in `MyGamePlugin` (a regular
 Bevy `Plugin`). There's no dylib loading or rustc-wrapper
-machinery — it builds like any other Bevy crate on every
+machinery. It builds like any other Bevy crate on every
 platform, including Windows.
 
 Split, Unity/Unreal/Godot-style:

@@ -37,7 +37,7 @@ non-trivial to fix and may remain flaky as Bevy's API surface
 grows.
 
 This static template sidesteps all of that. Trade-off: no runtime
-hot-reload — you get a normal `cargo run` incremental rebuild
+hot-reload; you get a normal `cargo run` incremental rebuild
 instead. For most game dev workflows that's more than enough.
 
 Prefer the dylib template only if runtime hot-reload is a hard
@@ -46,5 +46,5 @@ requirement and you're on Linux or macOS.
 ## License
 
 Dual-licensed under MIT and Apache-2.0 to match jackdaw's own
-licensing. Scaffolded projects are yours — pick any license you
+licensing. Scaffolded projects are yours; pick any license you
 like.
