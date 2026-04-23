@@ -1,0 +1,37 @@
+[package]
+name = "{{project-name}}"
+authors = ["{{authors}}"]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Mark as its own workspace root so it doesn't get pulled into
+# whatever parent workspace the user happens to scaffold under.
+[workspace]
+
+[dependencies]
+bevy = "0.18"
+# Static-embed build: jackdaw links into this binary as a plain
+# library, not a dylib. No rustc-wrapper, no `.cargo/config.toml`
+# stitching, no Windows LNK1189/LNK1181 failure modes. Builds like
+# any other Bevy project on every platform.
+#
+# `default-features = false` drops jackdaw's `dylib` feature, which
+# would otherwise pull in `jackdaw_sdk`'s proxy dylib — the Rust
+# `dylib` crate-type that hits Windows MSVC's 65,535 export cap.
+# The static path doesn't need it.
+#
+# jackdaw 0.4 isn't on crates.io yet; pin to the main branch until
+# it ships. Switch to `jackdaw = { version = "0.4", default-features = false }`
+# when available.
+jackdaw = { git = "https://github.com/jbuehler23/jackdaw", branch = "main", default-features = false }
+
+# Bevy's recommended dev profile. Keeps your game code at
+# opt-level = 1 (fast recompiles) while all third-party deps
+# (Bevy, jackdaw, everything in the transitive graph) stay at
+# opt-level = 3.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

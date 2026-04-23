@@ -1,0 +1,84 @@
+//! {{project-name}}: a statically-embedded jackdaw game.
+//!
+//! Shaped for the static-embed pattern: jackdaw's editor is linked
+//! into this binary as a library, and your game logic lives in a
+//! regular Bevy `Plugin`. PlayState-gated systems only run when
+//! you hit Play in the editor; the rest of the time the editor is
+//! in authoring mode.
+//!
+//! No dylib loading, no rustc-wrapper, no `.cargo/config.toml`
+//! stitching, no Windows-only link errors. One `cargo run` and
+//! you're in.
+//!
+//! # How this template is structured
+//!
+//! Jackdaw follows the same split as Unity/Unreal/Godot:
+//!
+//! - **Scene content** (entities, their components, their
+//!   positions) lives in the project's `.jsn` scene file. You
+//!   author this in the viewport + hierarchy + inspector.
+//! - **Game behaviour** (systems that move things, handle input,
+//!   run every frame) lives in this file's `MyGamePlugin`.
+//!
+//! The scaffold ships with one component and one system:
+//!
+//! - [`SpinningCube`]: attach to any scene entity you want to
+//!   spin.
+//! - [`spin_cube`]: rotates every entity carrying `SpinningCube`
+//!   while [`PlayState::Playing`].
+//!
+//! No entities are spawned from code. You add them in the editor.
+//!
+//! # Try it
+//!
+//! 1. `cargo run`. The editor opens.
+//! 2. File → Open Project. Pick this directory.
+//! 3. In the hierarchy, right-click → Add → Cube.
+//! 4. In the inspector, Add Component → `SpinningCube`. Set
+//!    `speed` to e.g. `1.5`.
+//! 5. File → Save.
+//! 6. Click Play. The cube spins. Drag `speed` to change it live.
+//! 7. Click Stop. The authored entity is preserved.
+
+use bevy::prelude::*;
+use jackdaw::prelude::*;
+
+fn main() -> AppExit {
+    App::new()
+        .add_plugins(DefaultPlugins)
+        .add_plugins(MyGamePlugin)
+        .add_plugins(EditorPlugin::new().build())
+        .run()
+}
+
+/// Your game's Bevy plugin. Register components, systems,
+/// observers, and resources here the same way you would in any
+/// standalone Bevy app.
+///
+/// Systems gated on [`PlayState::Playing`] only run while the
+/// editor is in play mode. Omit the run-condition to have the
+/// system run in authoring mode too.
+struct MyGamePlugin;
+
+impl Plugin for MyGamePlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<SpinningCube>()
+            .add_systems(Update, spin_cube.run_if(in_state(PlayState::Playing)));
+    }
+}
+
+/// Spin-rate in radians per second. Attach to any scene entity in
+/// the inspector; [`spin_cube`] rotates every entity carrying it
+/// while [`PlayState::Playing`].
+#[derive(Component, Reflect, Default)]
+#[reflect(Component, Default)]
+pub struct SpinningCube {
+    pub speed: f32,
+}
+
+fn spin_cube(time: Res<Time>, mut cubes: Query<(&SpinningCube, &mut Transform)>) {
+    let dt = time.delta_secs();
+    for (cube, mut transform) in &mut cubes {
+        transform.rotate_y(cube.speed * dt);
+    }
+}
